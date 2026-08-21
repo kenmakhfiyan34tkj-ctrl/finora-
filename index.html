@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FINORA — Manage Your Money, Master Your Future.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/lucide-static/0.309.0/font/lucide.min.css" onerror="this.remove()">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ================= BACKGROUND ================= -->
+<div class="bg-layer" aria-hidden="true">
+  <div class="blob blob-a"></div>
+  <div class="blob blob-b"></div>
+  <div class="blob blob-c"></div>
+  <div class="grain"></div>
+</div>
+
+<!-- ================= APP SHELL ================= -->
+<div class="app" id="app">
+
+  <!-- SIDEBAR (desktop) -->
+  <aside class="sidebar glass" id="sidebar">
+    <div class="brand">
+      <span class="brand-mark"><i data-lucide="droplets"></i></span>
+      <span class="brand-name">FINORA</span>
+    </div>
+
+    <nav class="nav" id="mainNav">
+      <button class="nav-item is-active" data-liquid data-view="dashboard">
+        <i data-lucide="layout-grid"></i><span>Dashboard</span>
+      </button>
+      <button class="nav-item" data-liquid data-view="transactions">
+        <i data-lucide="arrow-left-right"></i><span>Transactions</span>
+      </button>
+      <button class="nav-item" data-liquid data-view="statistics">
+        <i data-lucide="pie-chart"></i><span>Statistics</span>
+      </button>
+      <button class="nav-item" data-liquid data-view="settings">
+        <i data-lucide="settings-2"></i><span>Settings</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-foot">
+      <button class="theme-toggle" id="themeToggleSidebar" data-liquid aria-label="Toggle theme">
+        <i data-lucide="moon-star" id="themeIcon"></i>
+        <span id="themeLabel">Dark Mode</span>
+      </button>
+      <p class="sidebar-tagline">Manage Your Money,<br>Master Your Future.</p>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main">
+
+    <!-- HEADER -->
+    <header class="topbar glass">
+      <button class="icon-btn mobile-menu-btn" id="mobileMenuBtn" data-liquid aria-label="Menu">
+        <i data-lucide="menu"></i>
+      </button>
+      <div class="topbar-title">
+        <h1 id="viewTitle">Dashboard</h1>
+        <p id="viewSubtitle">Ringkasan keuangan kamu hari ini</p>
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-btn" id="themeToggleTop" data-liquid aria-label="Toggle theme">
+          <i data-lucide="moon-star"></i>
+        </button>
+        <button class="btn btn-primary" id="addTransactionBtnTop" data-liquid>
+          <i data-lucide="plus"></i><span>Add Transaction</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ============ DASHBOARD VIEW ============ -->
+    <main class="view is-active" id="view-dashboard">
+
+      <section class="balance-hero glass" data-liquid id="balanceHero">
+        <div class="hero-liquid" aria-hidden="true"></div>
+        <div class="hero-content">
+          <span class="eyebrow">CURRENT BALANCE</span>
+          <h2 class="hero-amount" id="heroBalance">Rp 0</h2>
+          <div class="hero-delta" id="heroDelta">
+            <i data-lucide="trending-up"></i>
+            <span id="heroDeltaText">+0.0% this month</span>
+          </div>
+          <button class="btn btn-glass" id="addTransactionBtnHero" data-liquid>
+            <i data-lucide="plus"></i><span>Add Transaction</span>
+          </button>
+        </div>
+      </section>
+
+      <div class="alert alert-danger" id="balanceAlert" hidden>
+        <i data-lucide="triangle-alert"></i>
+        <div>
+          <strong>Balance Alert</strong>
+          <p>Your expenses are higher than your available balance.</p>
+        </div>
+      </div>
+
+      <section class="summary-grid">
+        <article class="stat-card glass" data-liquid>
+          <span class="stat-icon stat-icon-income"><i data-lucide="arrow-down-left"></i></span>
+          <div>
+            <span class="stat-label">Total Income</span>
+            <span class="stat-value" id="statIncome">Rp 0</span>
+          </div>
+        </article>
+        <article class="stat-card glass" data-liquid>
+          <span class="stat-icon stat-icon-expense"><i data-lucide="arrow-up-right"></i></span>
+          <div>
+            <span class="stat-label">Total Expense</span>
+            <span class="stat-value" id="statExpense">Rp 0</span>
+          </div>
+        </article>
+        <article class="stat-card glass" data-liquid>
+          <span class="stat-icon stat-icon-balance"><i data-lucide="wallet"></i></span>
+          <div>
+            <span class="stat-label">Current Balance</span>
+            <span class="stat-value" id="statBalance">Rp 0</span>
+          </div>
+        </article>
+        <article class="stat-card glass" data-liquid>
+          <span class="stat-icon stat-icon-count"><i data-lucide="receipt"></i></span>
+          <div>
+            <span class="stat-label">Transactions</span>
+            <span class="stat-value" id="statCount">0</span>
+          </div>
+        </article>
+      </section>
+
+      <section class="dash-grid">
+        <div class="panel glass">
+          <div class="panel-head">
+            <h3>Income vs Expense</h3>
+            <span class="panel-sub">Last 6 months</span>
+          </div>
+          <div class="chart-wrap"><canvas id="chartTrend"></canvas></div>
+        </div>
+        <div class="panel glass">
+          <div class="panel-head">
+            <h3>This Month</h3>
+          </div>
+          <ul class="month-summary" id="monthSummary"></ul>
+        </div>
+      </section>
+
+      <section class="panel glass recent-panel">
+        <div class="panel-head">
+          <h3>Recent Transactions</h3>
+          <button class="link-btn" data-liquid data-view="transactions">See all <i data-lucide="arrow-right"></i></button>
+        </div>
+        <div id="recentTransactions"></div>
+      </section>
+    </main>
+
+    <!-- ============ TRANSACTIONS VIEW ============ -->
+    <main class="view" id="view-transactions">
+      <section class="panel glass">
+        <div class="tx-toolbar">
+          <div class="search-box glass-inset">
+            <i data-lucide="search"></i>
+            <input type="text" id="searchInput" placeholder="Search transactions...">
+          </div>
+          <div class="toolbar-controls">
+            <div class="pill-group" id="typeFilterGroup">
+              <button class="pill is-active" data-liquid data-type="all">All</button>
+              <button class="pill" data-liquid data-type="income">Income</button>
+              <button class="pill" data-liquid data-type="expense">Expense</button>
+            </div>
+            <select class="select-field" id="categoryFilter" data-liquid>
+              <option value="all">All Categories</option>
+            </select>
+            <select class="select-field" id="dateFilter" data-liquid>
+              <option value="all">All Time</option>
+              <option value="today">Today</option>
+              <option value="week">This Week</option>
+              <option value="month">This Month</option>
+            </select>
+            <select class="select-field" id="sortFilter" data-liquid>
+              <option value="newest">Newest</option>
+              <option value="oldest">Oldest</option>
+              <option value="highest">Highest Amount</option>
+              <option value="lowest">Lowest Amount</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="tx-table-wrap">
+          <table class="tx-table" id="txTable">
+            <thead>
+              <tr>
+                <th>Date</th><th>Description</th><th>Category</th><th>Type</th><th>Amount</th><th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="txTableBody"></tbody>
+          </table>
+          <div class="tx-cards" id="txCards"></div>
+          <div class="empty-state" id="txEmptyState" hidden>
+            <div class="empty-illustration"><i data-lucide="inbox"></i></div>
+            <h3>No transactions yet</h3>
+            <p>Start tracking your finances by adding your first transaction.</p>
+            <button class="btn btn-primary" data-liquid id="emptyAddBtn"><i data-lucide="plus"></i><span>Add Transaction</span></button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ============ STATISTICS VIEW ============ -->
+    <main class="view" id="view-statistics">
+      <section class="dash-grid">
+        <div class="panel glass">
+          <div class="panel-head"><h3>Income vs Expense</h3><span class="panel-sub">Last 6 months</span></div>
+          <div class="chart-wrap"><canvas id="chartStatTrend"></canvas></div>
+        </div>
+        <div class="panel glass">
+          <div class="panel-head"><h3>Expense by Category</h3></div>
+          <div class="chart-wrap chart-wrap-donut"><canvas id="chartDonut"></canvas></div>
+        </div>
+      </section>
+      <section class="panel glass">
+        <div class="panel-head"><h3>Expense Breakdown</h3></div>
+        <div id="categoryBreakdown" class="category-breakdown"></div>
+      </section>
+      <section class="summary-grid">
+        <article class="stat-card glass" data-liquid>
+          <span class="stat-icon stat-icon-income"><i data-lucide="calendar-days"></i></span>
+          <div><span class="stat-label">Monthly Income</span><span class="stat-value" id="monthlyIncome">Rp 0</span></div>
+        </article>
+        <article class="stat-card glass" data-liquid>
+          <span class="stat-icon stat-icon-expense"><i data-lucide="calendar-minus"></i></span>
+          <div><span class="stat-label">Monthly Expense</span><span class="stat-value" id="monthlyExpense">Rp 0</span></div>
+        </article>
+        <article class="stat-card glass" data-liquid>
+          <span class="stat-icon stat-icon-balance"><i data-lucide="scale"></i></span>
+          <div><span class="stat-label">Net Balance</span><span class="stat-value" id="monthlyNet">Rp 0</span></div>
+        </article>
+      </section>
+    </main>
+
+    <!-- ============ SETTINGS VIEW ============ -->
+    <main class="view" id="view-settings">
+      <section class="panel glass settings-panel">
+        <div class="settings-row">
+          <div>
+            <h3>Appearance</h3>
+            <p>Pilih tampilan terang atau gelap.</p>
+          </div>
+          <div class="segmented" id="appearanceSegmented">
+            <button class="seg-btn is-active" data-liquid data-mode="light"><i data-lucide="sun"></i>Light</button>
+            <button class="seg-btn" data-liquid data-mode="dark"><i data-lucide="moon"></i>Dark</button>
+          </div>
+        </div>
+        <div class="settings-row">
+          <div>
+            <h3>Currency</h3>
+            <p>Mata uang default aplikasi.</p>
+          </div>
+          <span class="badge">IDR — Rupiah</span>
+        </div>
+        <div class="settings-row">
+          <div>
+            <h3>Initial Balance</h3>
+            <p>Ubah saldo awal rekening kamu.</p>
+          </div>
+          <button class="btn btn-secondary" data-liquid id="editInitialBalanceBtn"><i data-lucide="pencil"></i><span>Edit Balance</span></button>
+        </div>
+        <div class="settings-row">
+          <div>
+            <h3>Export Data</h3>
+            <p>Unduh seluruh data FINORA sebagai file JSON.</p>
+          </div>
+          <button class="btn btn-secondary" data-liquid id="exportBtn"><i data-lucide="download"></i><span>Export Data</span></button>
+        </div>
+        <div class="settings-row">
+          <div>
+            <h3>Import Data</h3>
+            <p>Muat data dari file finora-data.json.</p>
+          </div>
+          <label class="btn btn-secondary" data-liquid for="importInput"><i data-lucide="upload"></i><span>Import Data</span></label>
+          <input type="file" id="importInput" accept="application/json" hidden>
+        </div>
+        <div class="settings-row">
+          <div>
+            <h3>Clear All Data</h3>
+            <p>Hapus seluruh data FINORA yang tersimpan di browser ini.</p>
+          </div>
+          <button class="btn btn-danger" data-liquid id="clearDataBtn"><i data-lucide="trash-2"></i><span>Clear Data</span></button>
+        </div>
+      </section>
+    </main>
+
+  </div>
+
+  <!-- MOBILE BOTTOM NAV -->
+  <nav class="bottom-nav glass" id="bottomNav">
+    <button class="bn-item is-active" data-liquid data-view="dashboard"><i data-lucide="layout-grid"></i><span>Home</span></button>
+    <button class="bn-item" data-liquid data-view="transactions"><i data-lucide="arrow-left-right"></i><span>Transactions</span></button>
+    <button class="bn-item" data-liquid data-view="statistics"><i data-lucide="pie-chart"></i><span>Stats</span></button>
+    <button class="bn-item" data-liquid data-view="settings"><i data-lucide="settings-2"></i><span>More</span></button>
+  </nav>
+</div>
+
+<!-- ================= OVERLAY / SIDEBAR SCRIM ================= -->
+<div class="scrim" id="scrim"></div>
+
+<!-- ================= MODALS ================= -->
+
+<!-- Initial Balance Modal -->
+<div class="modal-backdrop" id="modalInitialBalance">
+  <div class="modal glass">
+    <div class="modal-head">
+      <h3>Set Initial Balance</h3>
+      <button class="icon-btn" data-liquid data-close-modal><i data-lucide="x"></i></button>
+    </div>
+    <div class="modal-body">
+      <label class="field">
+        <span>Current Balance</span>
+        <div class="input-prefix">
+          <span>Rp</span>
+          <input type="text" inputmode="numeric" id="initialBalanceInput" placeholder="5.000.000">
+        </div>
+        <small class="field-error" id="initialBalanceError"></small>
+      </label>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" data-liquid data-close-modal>Cancel</button>
+      <button class="btn btn-primary" data-liquid id="saveInitialBalanceBtn">Save Balance</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add / Edit Transaction Modal -->
+<div class="modal-backdrop" id="modalTransaction">
+  <div class="modal glass modal-lg">
+    <div class="modal-head">
+      <h3 id="txModalTitle">Add Transaction</h3>
+      <button class="icon-btn" data-liquid data-close-modal><i data-lucide="x"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="field">
+        <span>Type</span>
+        <div class="segmented" id="txTypeSegmented">
+          <button type="button" class="seg-btn is-active" data-liquid data-tx-type="expense"><i data-lucide="arrow-up-right"></i>Expense</button>
+          <button type="button" class="seg-btn" data-liquid data-tx-type="income"><i data-lucide="arrow-down-left"></i>Income</button>
+        </div>
+      </div>
+      <label class="field">
+        <span>Description</span>
+        <input type="text" id="txDescription" placeholder="e.g. Lunch at school">
+        <small class="field-error" id="txDescriptionError"></small>
+      </label>
+      <div class="field-row">
+        <label class="field">
+          <span>Category</span>
+          <select id="txCategory"></select>
+          <small class="field-error" id="txCategoryError"></small>
+        </label>
+        <label class="field">
+          <span>Amount</span>
+          <div class="input-prefix">
+            <span>Rp</span>
+            <input type="text" inputmode="numeric" id="txAmount" placeholder="0">
+          </div>
+          <small class="field-error" id="txAmountError"></small>
+        </label>
+      </div>
+      <label class="field">
+        <span>Date</span>
+        <input type="date" id="txDate">
+        <small class="field-error" id="txDateError"></small>
+      </label>
+      <label class="field">
+        <span>Notes <em>(optional)</em></span>
+        <textarea id="txNotes" rows="2" placeholder="Add a note..."></textarea>
+      </label>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" data-liquid data-close-modal>Cancel</button>
+      <button class="btn btn-primary" data-liquid id="saveTransactionBtn">Save Transaction</button>
+    </div>
+  </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal-backdrop" id="modalDelete">
+  <div class="modal glass modal-sm">
+    <div class="modal-head">
+      <h3>Delete Transaction?</h3>
+      <button class="icon-btn" data-liquid data-close-modal><i data-lucide="x"></i></button>
+    </div>
+    <div class="modal-body">
+      <p class="confirm-text">Are you sure you want to delete this transaction? This action cannot be undone.</p>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" data-liquid data-close-modal>Cancel</button>
+      <button class="btn btn-danger" data-liquid id="confirmDeleteBtn">Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- Clear Data Confirmation Modal -->
+<div class="modal-backdrop" id="modalClearData">
+  <div class="modal glass modal-sm">
+    <div class="modal-head">
+      <h3>Clear All Data?</h3>
+      <button class="icon-btn" data-liquid data-close-modal><i data-lucide="x"></i></button>
+    </div>
+    <div class="modal-body">
+      <p class="confirm-text">This will permanently remove all FINORA data stored in this browser.</p>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" data-liquid data-close-modal>Cancel</button>
+      <button class="btn btn-danger" data-liquid id="confirmClearDataBtn">Clear Data</button>
+    </div>
+  </div>
+</div>
+
+<!-- Onboarding -->
+<div class="onboarding" id="onboardingScreen">
+  <div class="onboarding-card glass">
+    <span class="brand-mark brand-mark-lg"><i data-lucide="droplets"></i></span>
+    <h1>Welcome to FINORA</h1>
+    <p>Start by entering your current account balance.</p>
+    <button class="btn btn-primary" data-liquid id="onboardingSetBalanceBtn">
+      <i data-lucide="wallet"></i><span>Set Initial Balance</span>
+    </button>
+    <button class="link-btn" data-liquid id="onboardingSampleBtn">Or load sample data</button>
+  </div>
+</div>
+
+<!-- Toast Container -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script src="script.js"></script>
+</body>
+</html>
